@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { UsersRound, Mail, Phone } from "lucide-react";
+import { UsersRound, Mail, Phone, ChevronDown } from "lucide-react";
 import "../App.css";
 
 const API = "http://127.0.0.1:8000/api";
@@ -35,6 +35,8 @@ function Participants() {
     completed: 0,
   });
   const [groups, setGroups] = useState([]);
+  const [isGroupDropdownOpen, setIsGroupDropdownOpen] = useState(false);
+  const [selectedGroupName, setSelectedGroupName] = useState("");
   const [groupSearch, setGroupSearch] = useState("");
   const [debouncedGroupSearch, setDebouncedGroupSearch] = useState("");
   const [groupsLoading, setGroupsLoading] = useState(false);
@@ -79,8 +81,8 @@ function Participants() {
         setStats({
           total_participants: dashboardData.total_participants || 0,
           total_groups: dashboardData.total_groups || 0,
-          near_full: dashboardData.nearly_complete_groups_count || 0,
-          completed: dashboardData.full_groups_count || 0,
+          near_full: dashboardData.almost_complete_groups_count || 0,
+          completed: dashboardData.completed_groups_count || 0,
         });
 
       } catch (err) {
@@ -106,6 +108,49 @@ useEffect(() => {
 
   return () => clearTimeout(timeoutId);
 }, [groupSearch]);
+// Fetch groups with server-side search and pagination
+useEffect(() => {
+  const controller = new AbortController();
+
+  const fetchGroups = async () => {
+    try {
+      setGroupsLoading(true);
+
+      const params = new URLSearchParams({
+        page: groupsPage.toString(),
+        per_page: "10",
+        search: debouncedGroupSearch,
+      });
+
+      const response = await fetch(
+        `${API}/groups?${params.toString()}`,
+        { signal: controller.signal }
+      );
+
+      if (!response.ok) {
+        throw new Error("Unable to load groups.");
+      }
+
+      const data = await response.json();
+
+      setGroups(data.data || []);
+      setGroupsLastPage(data.last_page || 1);
+
+    } catch (err) {
+      if (err.name !== "AbortError") {
+        console.error("Groups loading error:", err);
+      }
+    } finally {
+      if (!controller.signal.aborted) {
+        setGroupsLoading(false);
+      }
+    }
+  };
+
+  fetchGroups();
+
+  return () => controller.abort();
+}, [groupsPage, debouncedGroupSearch]);
 
   // 2. Fetch paginated participants ONLY when a group is selected or page changes
   useEffect(() => {
@@ -159,10 +204,16 @@ useEffect(() => {
   const groupParticipants = participantsPagination.data || [];
   const totalPages = participantsPagination.last_page || 1;
 
-  const handleGroupChange = (e) => {
-    setSelectedGroupId(e.target.value);
-    setCurrentPage(1);
-  };
+const handleGroupChange = (e) => {
+  const groupId = e.target.value;
+  const group = groups.find(
+    (item) => String(item.id) === String(groupId)
+  );
+
+  setSelectedGroupId(groupId);
+  setSelectedGroupName(group?.name || "");
+  setCurrentPage(1);
+};
 
   return (
     <div className="content participants-page">
@@ -223,18 +274,51 @@ useEffect(() => {
             <div className="participants-group-selector">
               <label htmlFor="select-group">Select a Group</label>
 
-              <select
-                id="select-group"
-                value={selectedGroupId}
-                onChange={handleGroupChange}
-              >
-                <option value="">Choose a group...</option>
-                {groups.map((group) => (
-                  <option key={group.id} value={String(group.id)}>
-                    {group.name}
-                  </option>
-                ))}
-              </select>
+              <div className="custom-group-dropdown">
+  <button
+    type="button"
+    className="group-dropdown-trigger"
+    onClick={() => setIsGroupDropdownOpen(!isGroupDropdownOpen)}
+  >
+    <span>
+      {selectedGroupName || "Choose a group..."}
+    </span>
+    <ChevronDown size={18} />
+  </button>
+
+  {isGroupDropdownOpen && (
+    <div className="group-dropdown-menu">
+      <input
+        type="text"
+        placeholder="Search groups..."
+        value={groupSearch}
+        onChange={(e) => setGroupSearch(e.target.value)}
+      />
+
+      {groupsLoading ? (
+        <p>Loading groups...</p>
+      ) : groups.length > 0 ? (
+        groups.map((group) => (
+          <button
+            type="button"
+            key={group.id}
+            onClick={() => {
+              handleGroupChange({
+                target: { value: String(group.id) },
+              });
+              setIsGroupDropdownOpen(false);
+              setGroupSearch("");
+            }}
+          >
+            {group.name}
+          </button>
+        ))
+      ) : (
+        <p>No groups found.</p>
+      )}
+    </div>
+  )}
+</div>
             </div>
 
             {!selectedGroup ? (

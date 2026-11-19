@@ -1741,42 +1741,81 @@ td strong {
   color: #253c63;
 }
 
-.participants-page .participants-group-selector select {
+/* Custom Group Dropdown */
+
+.participants-page .custom-group-dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.participants-page .group-dropdown-trigger {
   width: 100%;
   height: 50px;
-  padding:  0  8px;
+  padding: 0 14px;
   border: 1px solid #ff861e;
   border-radius: 12px;
   background: #fff;
   color: #45576f;
   font-size: 15px;
-  outline: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-  
-}
-.participants-page .participants-group-selector {
-  position: relative;
+  text-align: left;
 }
 
-.participants-page .participants-group-selector::after {
-  content: "";
-  position: absolute;
-  right: 14px;
-  top: 54px;
-  width: 6px;
-  height: 6px;
-  border-right: 2px solid #45576f;
-  border-bottom: 2px solid #45576f;
-  transform: rotate(45deg);
-  pointer-events: none;
-}
-
-.participants-page .participants-group-selector select:focus {
+.participants-page .group-dropdown-trigger:focus {
   border-color: #f27d2a;
   box-shadow: 0 0 0 2px rgba(242, 133, 55, 0.1);
+  outline: none;
 }
+
+.participants-page .group-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 100%;
+  background: #fff;
+  border: 1px solid #e1e8f0;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(16, 35, 68, 0.12);
+  padding: 10px;
+  z-index: 100;
+}
+
+.participants-page .group-dropdown-menu input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #e1e8f0;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  margin-bottom: 8px;
+  box-sizing: border-box;
+}
+
+.participants-page .group-dropdown-menu input:focus {
+  border-color: #f27d2a;
+}
+
+.participants-page .group-dropdown-menu button {
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 7px;
+  background: #fff;
+  color: #45576f;
+  text-align: left;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.participants-page .group-dropdown-menu button:hover {
+  background: #fff1e6;
+  color: #f27d2a;
+}
+
 .participants-page .participants-panel .panel-header {
   margin-bottom: 0;
 }
