@@ -52,10 +52,15 @@ function Layout() {
         </nav>
 
         <div className="sidebar-bottom">
-          <div className="nav-item">
-            <Settings className="nav-icon" />
-            <span>Settings</span>
-          </div>
+         <NavLink
+          to="/settings"
+          className={({ isActive }) =>
+            `nav-item ${isActive ? "active" : ""}`
+            }
+             >
+          <Settings className="nav-icon" />
+          <span>Settings</span>
+          </NavLink>
         </div>
       </aside>
 
