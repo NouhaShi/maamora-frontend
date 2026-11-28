@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import * as XLSX from "xlsx";
 import {
   Settings as SettingsIcon,
   UserRound,
@@ -20,6 +21,7 @@ import {
   Download,
   History,
 } from "lucide-react";
+const API = "http://127.0.0.1:8000/api";
 
 function Settings() {
   const [activeTab, setActiveTab] = useState("profile");
@@ -37,6 +39,9 @@ function Settings() {
   const hasMinLength = newPassword.length >= 8;
   const hasUppercase = /[A-Z]/.test(newPassword);
   const hasNumber = /[0-9]/.test(newPassword);
+  // Data Management
+  const [recentExports, setRecentExports] = useState([]);
+  const [isExporting, setIsExporting] = useState(false);
 
   const tabs = [
     {
@@ -87,6 +92,94 @@ const handleRemovePhoto = () => {
     setPhoto(null);
     
   };
+
+  // Fetch all pages from the Laravel API
+  const fetchAllData = async (endpoint) => {
+    let allData = [];
+    let page = 1;
+    let lastPage = 1;
+
+    do {
+      const response = await fetch(
+        `${API}${endpoint}?page=${page}&per_page=100`
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch data from the server.");
+      }
+
+      const result = await response.json();
+
+      allData = [...allData, ...result.data];
+      lastPage = result.last_page;
+      page++;
+    } while (page <= lastPage);
+
+    return allData;
+  };
+
+  // Export data as Excel or CSV
+  const handleExport = async (type, format) => {
+    try {
+      setIsExporting(true);
+
+      const endpoint =
+        type === "Groups" ? "/groups" : "/participants";
+
+      const data = await fetchAllData(endpoint);
+
+      if (data.length === 0) {
+        alert(`No ${type.toLowerCase()} data available to export.`);
+        return;
+      }
+
+      const exportData =
+  type === "Participants"
+    ? data.map(({ group, ...participant }) => ({
+        ...participant,
+        group_name: group?.name || "",
+      }))
+    : data;
+
+const worksheet = XLSX.utils.json_to_sheet(exportData);
+      const workbook = XLSX.utils.book_new();
+
+      XLSX.utils.book_append_sheet(workbook, worksheet, type);
+
+      const extension = format === "Excel" ? "xlsx" : "csv";
+      const fileName = `${type.toLowerCase()}_${new Date()
+        .toISOString()
+        .slice(0, 10)}.${extension}`;
+
+      XLSX.writeFile(
+  workbook,
+  fileName,
+  format === "CSV"
+    ? { bookType: "csv", FS: ";" }
+    : {}
+);
+
+      const exportRecord = {
+        id: Date.now(),
+        fileName,
+        type,
+        format,
+        date: new Date().toLocaleString(),
+        data,
+      };
+
+      setRecentExports((previous) => [
+        exportRecord,
+        ...previous,
+      ]);
+    } catch (error) {
+      console.error("Export error:", error);
+      alert("Unable to export data. Please try again.");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
 
   return (
     <main className="content settings-page">
@@ -366,16 +459,22 @@ const handleRemovePhoto = () => {
           </p>
 
           <div className="export-buttons">
-            <button>
-              <FileSpreadsheet size={16} />
-              Export Excel
-            </button>
+  <button
+    onClick={() => handleExport("Groups", "Excel")}
+    disabled={isExporting}
+  >
+    <FileSpreadsheet size={16} />
+    Export Excel
+  </button>
 
-            <button>
-              <FileText size={16} />
-              Export CSV
-            </button>
-          </div>
+  <button
+    onClick={() => handleExport("Groups", "CSV")}
+    disabled={isExporting}
+  >
+    <FileText size={16} />
+    Export CSV
+  </button>
+</div>
         </div>
 
         {/* Participants */}
@@ -391,16 +490,22 @@ const handleRemovePhoto = () => {
           </p>
 
           <div className="export-buttons">
-            <button>
-              <FileSpreadsheet size={16} />
-              Export Excel
-            </button>
+  <button
+    onClick={() => handleExport("Participants", "Excel")}
+    disabled={isExporting}
+  >
+    <FileSpreadsheet size={16} />
+    Export Excel
+  </button>
 
-            <button>
-              <FileText size={16} />
-              Export CSV
-            </button>
-          </div>
+  <button
+    onClick={() => handleExport("Participants", "CSV")}
+    disabled={isExporting}
+  >
+    <FileText size={16} />
+    Export CSV
+  </button>
+</div>
         </div>
 
       </div>
@@ -426,40 +531,71 @@ const handleRemovePhoto = () => {
             </thead>
 
             <tbody>
-              <tr>
-                <td>
-                  <FileSpreadsheet size={17} className="excel-icon" />
-                  groups_2026-11-26.xlsx
-                </td>
-                <td>
-                  <span className="export-data-badge">Groups</span>
-                </td>
-                <td>Excel</td>
-                <td>2026-11-26 22:40</td>
-                <td>
-                  <button className="download-export">
-                    <Download size={17} />
-                  </button>
-                </td>
-              </tr>
+  {recentExports.length > 0 ? (
+    recentExports.map((record) => (
+      <tr key={record.id}>
+        <td>
+          {record.format === "Excel" ? (
+            <FileSpreadsheet size={17} className="excel-icon" />
+          ) : (
+            <FileText size={17} />
+          )}
+          {record.fileName}
+        </td>
 
-              <tr>
-                <td>
-                  <FileSpreadsheet size={17} className="excel-icon" />
-                  participants_2026-11-26.xlsx
-                </td>
-                <td>
-                  <span className="export-data-badge">Participants</span>
-                </td>
-                <td>Excel</td>
-                <td>2026-11-26 22:35</td>
-                <td>
-                  <button className="download-export">
-                    <Download size={17} />
-                  </button>
-                </td>
-              </tr>
-            </tbody>
+        <td>
+          <span className="export-data-badge">
+            {record.type}
+          </span>
+        </td>
+
+        <td>{record.format}</td>
+        <td>{record.date}</td>
+
+        <td>
+          <button
+            className="download-export"
+            onClick={() => {
+              const exportData =
+  record.type === "Participants"
+    ? record.data.map(({ group, ...participant }) => ({
+        ...participant,
+        group_name: group?.name || "",
+      }))
+    : record.data;
+
+const worksheet = XLSX.utils.json_to_sheet(exportData);
+const workbook = XLSX.utils.book_new();
+
+XLSX.utils.book_append_sheet(
+  workbook,
+  worksheet,
+  record.type
+);
+
+XLSX.writeFile(
+  workbook,
+  record.fileName,
+  record.format === "CSV"
+    ? { bookType: "csv", FS: ";" }
+    : {}
+);
+          
+            }}
+          >
+            <Download size={17} />
+          </button>
+        </td>
+      </tr>
+    ))
+  ) : (
+    <tr>
+      <td colSpan="5" className="no-exports">
+        No exports yet.
+      </td>
+    </tr>
+  )}
+</tbody>
           </table>
         </div>
 
