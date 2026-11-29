@@ -57,12 +57,6 @@ function Settings() {
       icon: ShieldCheck,
     },
     {
-      id: "appearance",
-      title: "Appearance",
-      description: "Customize the application look",
-      icon: Monitor,
-    },
-    {
       id: "data",
       title: "Data Management",
       description: "Export application data",
@@ -421,15 +415,6 @@ const worksheet = XLSX.utils.json_to_sheet(exportData);
 )}
 
 
-          {activeTab === "appearance" && (
-            <div className="settings-placeholder">
-              <Monitor size={35} />
-              <h2>Appearance</h2>
-              <p>Customize the application look.</p>
-            </div>
-          )}
-
-          
 {activeTab === "data" && (
   <>
     <div className="settings-section-header">

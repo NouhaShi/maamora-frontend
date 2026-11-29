@@ -214,20 +214,24 @@ const handleGroupChange = (e) => {
   setSelectedGroupName(group?.name || "");
   setCurrentPage(1);
 };
-
   return (
-    <div className="content participants-page">
-      <div className="page-title">
-        <h1>Participants</h1>
-        <p>View participants organized by group.</p>
-      </div>
+  <div className="content participants-page">
 
-      {loading ? (
+    {loading ? (
+      <div className="page-loading">
+        <div className="loading-spinner"></div>
         <p>Loading participants...</p>
-      ) : error ? (
-        <p>{error}</p>
-      ) : (
-        <>
+      </div>
+    ) : error ? (
+      <p>{error}</p>
+    ) : (
+      <>
+        <div className="page-title">
+          <h1>Participants</h1>
+          <p>View participants organized by group.</p>
+        </div>
+
+        
           {/* Participants overview cards */}
           <div className="participants-stats">
             <div className="participant-stat-card">

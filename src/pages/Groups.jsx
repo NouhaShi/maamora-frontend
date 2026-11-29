@@ -173,10 +173,21 @@ function Groups() {
     return "low";
   };
 
-  const getStatusLabel = (status) => status;
+const getStatusLabel = (status) => status;
 
+if (loading) {
   return (
     <main className="content">
+      <div className="page-loading">
+        <div className="loading-spinner"></div>
+        <p>Loading groups...</p>
+      </div>
+    </main>
+  );
+}
+
+return (
+  <main className="content">
       <div className="page-title">
         <div>
           <h1>Groups Management</h1>

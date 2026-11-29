@@ -254,9 +254,16 @@ const completedGroups = Number(
     // ==============================
   // 6. RENDER DASHBOARD
   // ==============================
-  if (loading) {
-    return <div className="loading">Loading dashboard...</div>;
-  }
+ if (loading) {
+  return (
+    <main className="content">
+      <div className="page-loading">
+        <div className="loading-spinner"></div>
+        <p>Loading dashboard...</p>
+      </div>
+    </main>
+  );
+}
 
   if (error) {
     return <div className="error">Error: {error}</div>;

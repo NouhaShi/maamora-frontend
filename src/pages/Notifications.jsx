@@ -139,21 +139,24 @@ function Notifications() {
       minute: "2-digit",
     });
   };
-
   return (
     <div className="content notifications-page">
-      <div className="page-title">
-        <h1>Notifications</h1>
-        <p>View all system notifications about group status and participants.</p>
-      </div>
-
-      {loading ? (
+    {loading ? (
+      <div className="page-loading">
+        <div className="loading-spinner"></div>
         <p>Loading notifications...</p>
-      ) : error ? (
-        <p>{error}</p>
-      ) : (
-        <>
-          <div className="notifications-stats">
+      </div>
+    ) : error ? (
+      <div className="error-message">{error}</div>
+    ) : (
+      <> 
+          <div className="page-title">
+      <h1>Notifications</h1>
+      <p>
+        View all system notifications about group status and participants.
+      </p>
+    </div>
+         <div className="notifications-stats">
             <div className="stat-card orange">
               <div className="stat-icon">🔔</div>
               <div>
