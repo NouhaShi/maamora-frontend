@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import "../App.css";
 
-const API = "http://127.0.0.1:8000/api";
+const API = "http://localhost:8000/api";
 const NOTIFICATIONS_PER_PAGE = 5;
 
 const getVisiblePages = (current, total) => {
@@ -81,8 +81,9 @@ function Notifications() {
     });
 
     fetch(`${API}/notifications?${params.toString()}`, {
-      headers: { Accept: "application/json" },
-      signal: controller.signal,
+       credentials: "include",
+       headers: { Accept: "application/json" },
+       signal: controller.signal,
     })
       .then((res) => {
         if (!res.ok) throw new Error("Unable to load notifications.");

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { UsersRound, Mail, Phone, ChevronDown } from "lucide-react";
 import "../App.css";
 
-const API = "http://127.0.0.1:8000/api";
+const API = "http://localhost:8000/api";
 const PARTICIPANTS_PER_PAGE = 10;
 
 const getVisiblePages = (current, total) => {
@@ -69,7 +69,10 @@ function Participants() {
 
        const dashboardRes = await fetch(
          `${API}/dashboard?groups_only=1`,
-          { signal: controller.signal }
+          {
+            credentials: "include",
+            signal: controller.signal
+          }
         );
        if (!dashboardRes.ok) {
          throw new Error("Unable to load participants data.");
@@ -122,10 +125,16 @@ useEffect(() => {
         search: debouncedGroupSearch,
       });
 
-      const response = await fetch(
-        `${API}/groups?${params.toString()}`,
-        { signal: controller.signal }
-      );
+     const response = await fetch(
+    `${API}/groups?${params.toString()}`,
+    {
+        credentials: "include",
+        headers: {
+            Accept: "application/json",
+        },
+        signal: controller.signal,
+    }
+);
 
       if (!response.ok) {
         throw new Error("Unable to load groups.");
@@ -163,10 +172,14 @@ useEffect(() => {
       page: String(currentPage),
       per_page: String(PARTICIPANTS_PER_PAGE),
     });
+    
 
     fetch(`${API}/groups/${selectedGroupId}/participants?${params.toString()}`, {
+      credentials: "include",
       signal: controller.signal,
     })
+
+    
       .then((res) => {
         if (!res.ok) throw new Error("Failed to load group participants.");
         return res.json();

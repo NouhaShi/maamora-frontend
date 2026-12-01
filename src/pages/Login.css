@@ -1,0 +1,136 @@
+.login-page {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 35px 20px;
+  position: relative;
+  overflow: hidden;
+  background: #f8efe9;
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+}
+/* Logo and title */
+.login-brand {
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  margin-bottom: 18px;
+}
+
+.login-brand img {
+  width: 210px;
+  height: auto;
+
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  filter: contrast(1.05);
+  margin-bottom: -6px;
+}
+
+.login-brand h2 {
+  color: #030d1d;
+  font-size: 25px;
+  font-weight: 700;
+  margin: 3px 0 0;
+  margin-top: -16px;
+}
+
+/* Login card */
+.login-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 27px 24px;
+  background: rgba(255, 255, 255, 0.88);
+  border-radius: 17px;
+  box-shadow: 0 8px 25px rgba(30, 45, 75, 0.10);
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.login-card h1 {
+  color: #354a72;
+  font-size: 21px;
+  margin: 0 0 7px;
+  margin-top: -6px;
+  margin-bottom: 21px;
+}
+
+
+
+.login-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.login-input {
+  height: 43px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid #e1e5ed;
+  border-radius: 7px;
+  background: #fff;
+  color: #58677f;
+}
+
+.login-input:focus-within {
+  border-color: #ff9a32;
+}
+
+.login-input input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 12px;
+  color: #172b50;
+}
+
+.login-input input::placeholder {
+  color: #8993a5;
+  font-size: 13px;
+}
+
+.password-toggle {
+  border: none;
+  background: transparent;
+  color: #68758a;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 3px;
+}
+
+.login-button {
+  height: 43px;
+  margin-top: 5px;
+  border: none;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #ff8a19, #ff7414);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-button:hover {
+  background: linear-gradient(90deg, #f77d12, #ed6508);
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 25px 20px;
+  }
+
+  .login-brand img {
+    width: 115px;
+  }
+}

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Eye, UsersRound, Layers, CalendarDays, AlertTriangle } from "lucide-react";
 import "../App.css";
 
-const API = "http://127.0.0.1:8000/api";
+const API = "http://localhost:8000/api";
 const GROUPS_PER_PAGE = 5;
 
 const getVisiblePages = (current, total) => {
@@ -54,7 +54,10 @@ function Groups() {
   // Fetch accurate global KPI stats once
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`${API}/dashboard?groups_only=1`, { signal: controller.signal })
+    fetch(`${API}/dashboard?groups_only=1`, {
+      signal: controller.signal,
+      credentials: "include",
+     })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data) {
@@ -83,7 +86,10 @@ function Groups() {
       status: statusFilter,
     });
 
-    fetch(`${API}/groups?${params.toString()}`, { signal: controller.signal })
+    fetch(`${API}/groups?${params.toString()}`, {
+      signal: controller.signal,
+      credentials: "include",
+    })
       .then((res) => {
         if (!res.ok) throw new Error("Failed to load groups.");
         return res.json();
@@ -127,6 +133,7 @@ function Groups() {
 
     fetch(`${API}/dashboard/progress-history?group_id=${selectedGroup.id}`, {
       signal: controller.signal,
+      credentials: "include",
     })
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => setProgressHistory(Array.isArray(data) ? data : []))

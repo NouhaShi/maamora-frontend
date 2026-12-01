@@ -21,7 +21,7 @@ import {
   Download,
   History,
 } from "lucide-react";
-const API = "http://127.0.0.1:8000/api";
+const API = "http://localhost:8000/api";
 
 function Settings() {
   const [activeTab, setActiveTab] = useState("profile");

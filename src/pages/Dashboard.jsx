@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Bell, CalendarDays, UsersRound } from "lucide-react";
 import "../App.css";
 
-const API = "http://127.0.0.1:8000/api";
+const API = "http://localhost:8000/api";
 
 // Format notification dates in a readable relative format.
 const formatTimeAgo = (date) => {
@@ -100,8 +100,11 @@ useEffect(() => {
         }
 
         const response = await fetch(
-          `${API}/dashboard?${params.toString()}`,
-          { signal: controller.signal }
+        `${API}/dashboard?${params.toString()}`,
+         {
+          credentials: "include",
+          signal: controller.signal
+        }
         );
 
         if (!response.ok) {
