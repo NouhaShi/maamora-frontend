@@ -31,6 +31,95 @@ function Settings() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordMessage, setPasswordMessage] = useState("");
+  const [passwordMessageType, setPasswordMessageType] = useState("");
+
+const handleUpdatePassword = async () => {
+    setPasswordMessage("");
+    setPasswordMessageType("");
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+        setPasswordMessage("Please fill in all password fields.");
+        setPasswordMessageType("error");
+        return;
+    }
+
+    if (!hasMinLength || !hasUppercase || !hasNumber) {
+        setPasswordMessage("Your new password does not meet the requirements.");
+        setPasswordMessageType("error");
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        setPasswordMessage("New password and confirmation do not match.");
+        setPasswordMessageType("error");
+        return;
+    }
+
+    try {
+        const csrfResponse = await fetch(
+            "http://localhost:8000/sanctum/csrf-cookie",
+            {
+                method: "GET",
+                credentials: "include",
+                headers: {
+                    Accept: "application/json",
+                },
+            }
+        );
+
+        if (!csrfResponse.ok) {
+            throw new Error("Unable to initialize secure request.");
+        }
+
+        const xsrfCookie = document.cookie
+            .split("; ")
+            .find((cookie) => cookie.startsWith("XSRF-TOKEN="));
+
+        if (!xsrfCookie) {
+            throw new Error("CSRF token not found.");
+        }
+
+        const xsrfToken = decodeURIComponent(
+            xsrfCookie.substring("XSRF-TOKEN=".length)
+        );
+
+        const response = await fetch(`${API}/change-password`, {
+            method: "PUT",
+            credentials: "include",
+            headers: {
+                Accept: "application/json",
+                "Content-Type": "application/json",
+                "X-XSRF-TOKEN": xsrfToken,
+            },
+            body: JSON.stringify({
+                current_password: currentPassword,
+                new_password: newPassword,
+                new_password_confirmation: confirmPassword,
+            }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "Unable to update password."
+            );
+        }
+
+        setPasswordMessage("Password updated successfully!");
+        setPasswordMessageType("success");
+
+        setCurrentPassword("");
+        setNewPassword("");
+        setConfirmPassword("");
+
+    } catch (error) {
+        setPasswordMessage(error.message);
+        setPasswordMessageType("error");
+    }
+};
+
 
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
@@ -365,32 +454,23 @@ const worksheet = XLSX.utils.json_to_sheet(exportData);
           </div>
         </div>
 
-        <button
-          className="settings-save update-password-btn"
-          onClick={() => {
-            if (!currentPassword || !newPassword || !confirmPassword) {
-              alert("Please fill in all password fields.");
-              return;
-            }
+       <div className="password-action-row">
+    <button
+        className="settings-save update-password-btn"
+        onClick={handleUpdatePassword}
+    >
+        <KeyRound size={17} />
+        Update Password
+    </button>
 
-            if (!hasMinLength || !hasUppercase || !hasNumber) {
-              alert("Your new password does not meet the requirements.");
-              return;
-            }
-
-            if (newPassword !== confirmPassword) {
-              alert("New password and confirmation do not match.");
-              return;
-            }
-
-            alert("Password form validated successfully!");
-          }}
-        >
-          <KeyRound size={17} />
-          Update Password
-        </button>
-      </div>
-
+    {passwordMessage && (
+        <div className={`password-message ${passwordMessageType}`}>
+            {passwordMessage}
+        </div>
+    )}
+</div>
+</div>
+       
       <div className="password-requirements">
         <LockKeyhole size={38} />
         <h3>Password Requirements</h3>

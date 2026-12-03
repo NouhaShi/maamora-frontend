@@ -193,7 +193,7 @@ function Layout() {
 
           <div className="user-area">
             <div className="notification-bell">
-              🔔
+             <Bell size={21} strokeWidth={1.8} />
             </div>
 
             <div className="avatar">A</div>

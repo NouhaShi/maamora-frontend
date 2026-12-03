@@ -3131,6 +3131,46 @@ td strong {
     max-width: none;
   }
 }
+.password-action-row {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.password-message {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  height: fit-content;
+  min-height: 0;
+  padding: 8px 12px;
+  margin-top: 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  align-self: start;
+  justify-self: start;
+  flex: 0 0 auto;
+  margin-top: 8px;
+  position: relative;
+  top: 8px;
+
+}
+
+.password-message.success {
+  background-color: #eaf7ee;
+  color: #21834a;
+  border: 1px solid #c5e8d0;
+}
+
+.password-message.error {
+  background-color: #fff0ef;
+  color: #c0392b;
+  border: 1px solid #f3cfca;
+}
 
 /* ================================
    DATA MANAGEMENT
