@@ -180,18 +180,46 @@ select {
 
 .notification-bell {
   position: relative;
-  font-size: 18px;
-  color: #30496e;
+  font-size: 30px;
+  color: #f2ebec;
   cursor: pointer;
 }
+.notification-bell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+  color: #555555;
+}
 
+.notification-badge {
+  position: absolute;
+  top: -6px;
+  right: -7px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e74c3c;
+  color: white;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
 .notification-count {
   position: absolute;
   top: -6px;
   right: -8px;
   width: 18px;
   height: 18px;
-  background: #f27d2a;
+  background: #211f1e;
   color: white;
   border-radius: 50%;
   display: flex;
@@ -205,7 +233,7 @@ select {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #53637b;
+  background: #ec8508;
   color: white;
   display: flex;
   align-items: center;

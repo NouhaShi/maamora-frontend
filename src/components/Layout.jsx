@@ -18,9 +18,50 @@ function Layout() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
+  const [unreadCount, setUnreadCount] = useState(0);
 
   const dropdownRef = useRef(null);
   const navigate = useNavigate();
+  // Fetch unread notifications count
+useEffect(() => {
+  let isMounted = true;
+
+  const fetchUnreadCount = async () => {
+    try {
+      const response = await fetch(
+        `${API}/api/notifications/unread-count`,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Unable to fetch unread notifications.");
+      }
+
+      const data = await response.json();
+
+      if (isMounted) {
+        setUnreadCount(data.unread_count || 0);
+      }
+    } catch (error) {
+      console.error("Unread notifications error:", error);
+    }
+  };
+
+  fetchUnreadCount();
+
+  const interval = setInterval(fetchUnreadCount, 5000);
+
+  return () => {
+    isMounted = false;
+    clearInterval(interval);
+  };
+}, []);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -192,9 +233,20 @@ function Layout() {
           </div>
 
           <div className="user-area">
-            <div className="notification-bell">
-             <Bell size={21} strokeWidth={1.8} />
-            </div>
+           <button
+             type="button"
+              className="notification-bell"
+             onClick={() => navigate("/notifications")}
+             aria-label={`${unreadCount} unread notifications`}
+            >
+            <Bell size={24} strokeWidth={1.8} />
+
+              {unreadCount > 0 && (
+               <span className="notification-badge">
+           {unreadCount > 99 ? "99+" : unreadCount}
+            </span>
+            )}
+           </button>
 
             <div className="avatar">A</div>
 
