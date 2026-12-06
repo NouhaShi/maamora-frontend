@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import { Bell, TriangleAlert, CircleCheck } from "lucide-react";
 import "../App.css";
 
 const API = "http://localhost:8000/api";
@@ -152,14 +153,18 @@ function Notifications() {
     ) : (
       <> 
           <div className="page-title">
-      <h1>Notifications</h1>
-      <p>
-        View all system notifications about group status and participants.
-      </p>
-    </div>
+         <div className="page-title-content">
+         <h1>Notifications</h1>
+          <p>
+           View all system notifications about group status and notifications.
+          </p>
+          </div>
+         </div>
          <div className="notifications-stats">
             <div className="stat-card orange">
-              <div className="stat-icon">🔔</div>
+              <div className="stat-icon">
+                <Bell size={28} />
+              </div>
               <div>
                 <strong>{stats.total}</strong>
                 <h3>Total Notifications</h3>
@@ -168,7 +173,9 @@ function Notifications() {
             </div>
 
             <div className="stat-card yellow">
-              <div className="stat-icon">⚠️</div>
+              <div className="stat-icon">
+               <TriangleAlert size={28} />
+              </div>
               <div>
                 <strong>{stats.warning}</strong>
                 <h3>Groups Almost Complete</h3>
@@ -177,7 +184,9 @@ function Notifications() {
             </div>
 
             <div className="stat-card red">
-              <div className="stat-icon">✓</div>
+              <div className="stat-icon">
+                 <CircleCheck size={28} />
+               </div>
               <div>
                 <strong>{stats.completed}</strong>
                 <h3>Groups Completed</h3>
@@ -234,9 +243,13 @@ function Notifications() {
                 currentNotifications.map((item) => (
                   <div className="notification-item" key={item.id}>
                     <div className="notification-left">
-                      <div className={`notification-icon ${item.category}`}>
-                        {item.category === "completed" ? "✓" : <span className="warning-symbol">⚠️</span>}
-                      </div>
+                 <div className={`notification-icon ${item.category}`}>
+                      {item.category === "completed" ? (
+                    <CircleCheck size={24} />
+                     ) : (
+                     <TriangleAlert size={24} />
+                    )}
+                   </div>
 
                       <div className="notification-details">
                         <h3>{getNotificationTitle(item)}</h3>

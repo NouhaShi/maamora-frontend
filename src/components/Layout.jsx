@@ -53,15 +53,14 @@ useEffect(() => {
     }
   };
 
-  fetchUnreadCount();
 
-  const interval = setInterval(fetchUnreadCount, 5000);
+  fetchUnreadCount();
 
   return () => {
     isMounted = false;
-    clearInterval(interval);
   };
 }, []);
+
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -224,13 +223,6 @@ useEffect(() => {
       {/* MAIN AREA */}
       <div className="main-area">
         <header className="top-header">
-          <div className="search">
-            <span>⌕</span>
-            <input
-              type="text"
-              placeholder="Search groups, participants..."
-            />
-          </div>
 
           <div className="user-area">
            <button
@@ -312,5 +304,6 @@ useEffect(() => {
     </div>
   );
 }
+
 
 export default Layout;

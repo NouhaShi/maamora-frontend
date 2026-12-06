@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import { Eye, UsersRound, Layers, CalendarDays, AlertTriangle } from "lucide-react";
+import { Eye, UsersRound, Layers, CalendarDays, AlertTriangle ,
+  Hourglass,
+  TriangleAlert,
+  CircleCheck, } from "lucide-react";
 import "../App.css";
 
 const API = "http://localhost:8000/api";
@@ -131,7 +134,7 @@ function Groups() {
     const controller = new AbortController();
     setHistoryLoading(true);
 
-    fetch(`${API}/dashboard/progress-history?group_id=${selectedGroup.id}`, {
+    fetch(`${API}/dashboard/progress-history?group_id=${selectedGroup.id}&days=${dateRange}`, {
       signal: controller.signal,
       credentials: "include",
     })
@@ -145,7 +148,7 @@ function Groups() {
       });
 
     return () => controller.abort();
-  }, [selectedGroup]);
+  }, [selectedGroup, dateRange]);
 
   const currentGroups = groupsPagination.data || [];
   const totalPages = groupsPagination.last_page || 1;
@@ -194,49 +197,63 @@ if (loading) {
 }
 
 return (
-  <main className="content">
-      <div className="page-title">
-        <div>
-          <h1>Groups Management</h1>
-          <p className="description">View and monitor your groups.</p>
-        </div>
+  <main className="content groups-page">
+     <div className="page-title">
+  <div className="page-title-content">
+    <h1>Groups Management</h1>
+    <p className="description">
+      View and monitor your groups.
+       </p>
       </div>
+     </div>
+      
+<div className="groups-stats-grid">
+  <div className="stat-card orange">
+    <div className="stat-icon">
+      <UsersRound size={26} strokeWidth={2} />
+    </div>
+    <div>
+      <strong>{stats.total_groups}</strong>
+      <h3>Total Groups</h3>
+    <p>Total number of groups</p>
 
-      <div className="groups-stats-grid">
-        <div className="stat-card orange">
-          <div className="stat-icon">👥</div>
-          <div>
-            <strong>{stats.total_groups}</strong>
-            <h3>Total Groups</h3>
-          </div>
-        </div>
+    </div>
+  </div>
 
-        <div className="stat-card purple">
-          <div className="stat-icon">⌛</div>
-          <div>
-            <strong>{stats.in_progress}</strong>
-            <h3>In Progress</h3>
-            <p>&lt; 80%</p>
-          </div>
-        </div>
+  <div className="stat-card purple">
+    <div className="stat-icon">
+      <Hourglass size={26} strokeWidth={2} />
+    </div>
+    <div>
+      <strong>{stats.in_progress}</strong>
+      <h3>In Progress</h3>
+    </div>
+  </div>
 
-        <div className="stat-card yellow">
-          <div className="stat-icon">⚠️</div>
-          <div>
-            <strong>{stats.near_full}</strong>
-            <h3>Almost Complete</h3>
-            <p>≥ 80%</p>
-          </div>
-        </div>
+  <div className="stat-card yellow">
+    <div className="stat-icon">
+      <TriangleAlert size={26} strokeWidth={2} />
+    </div>
+    <div>
+      <strong>{stats.almost_complete}</strong>
+      <h3>Almost Complete</h3>
+      
+      <p>Groups at 80% or more</p>
+    </div>
+  </div>
 
-        <div className="stat-card red">
-          <div className="stat-icon">✓</div>
-          <div>
-            <strong>{stats.completed}</strong>
-            <h3>Completed</h3>
-          </div>
-        </div>
-      </div>
+  <div className="stat-card red">
+    <div className="stat-icon">
+      <CircleCheck size={26} strokeWidth={2} />
+    </div>
+    <div>
+      <strong>{stats.completed}</strong>
+      <h3>Completed</h3>
+       <p>Groups at 100% capacity</p>
+    </div>
+  </div>
+</div>
+
 
       {loading && <p>Loading groups...</p>}
       {error && <p role="alert">{error}</p>}
@@ -244,7 +261,7 @@ return (
       {!loading && !error && (
         <div className={`groups-content-layout ${selectedGroup ? "with-details" : ""}`}>
           <section className="panel groups-table-panel">
-            <div className="panel-header">
+            <div className="panel-header groups-panel-header">
               <h2>All Groups</h2>
             </div>
 

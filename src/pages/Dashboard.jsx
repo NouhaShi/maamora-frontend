@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Bell, CalendarDays, UsersRound } from "lucide-react";
+import { Bell, CalendarDays, UsersRound ,UserRound,Gauge,TriangleAlert,
+  CircleCheck} from "lucide-react";
+
 import "../App.css";
 
 const API = "http://localhost:8000/api";
@@ -170,7 +172,13 @@ useEffect(() => {
 
   const refreshNotifications = async () => {
     try {
-      const response = await fetch(`${API}/dashboard/notifications`);
+      const response = await fetch(`${API}/dashboard/notifications`, {
+          method: "GET",
+          credentials: "include",
+          headers: {
+           Accept: "application/json",
+           },
+         });
 
       if (!response.ok) {
         throw new Error("Failed to refresh notifications.");
@@ -282,7 +290,7 @@ const completedGroups = Number(
       {/* PAGE TITLE */}
       <div className="page-title">
         <div>
-          <h1>Dashboard</h1>
+          <h1 className="dashboard-title">Dashboard</h1>
           <h2 className="welcome">Welcome Back, Admin 👋</h2>
           <p className="description">
             Here is today's group overview.
@@ -302,49 +310,60 @@ const completedGroups = Number(
                {/* STATISTICS CARDS */}
           <div className="stats-grid">
             <div className="stat-card orange">
-              <div className="stat-icon">👥</div>
-              <div>
-                <strong>{dashboard.total_groups || 0}</strong>
-                <h3>Groups</h3>
-                <p>Total number of groups</p>
-              </div>
-            </div>
+  <div className="stat-icon">
+    <UsersRound size={28} />
+  </div>
+  <div>
+    <strong>{dashboard.total_groups || 0}</strong>
+    <h3>Groups</h3>
+    <p>Total number of groups</p>
+  </div>
+</div>
 
-            <div className="stat-card blue">
-              <div className="stat-icon">👤</div>
-              <div>
-                <strong>{dashboard.total_participants || 0}</strong>
-                <h3>Participants</h3>
-                <p>Total number of participants</p>
-              </div>
-            </div>
+<div className="stat-card blue">
+  <div className="stat-icon">
+    <UserRound size={28} />
+  </div>
+  <div>
+    <strong>{dashboard.total_participants || 0}</strong>
+    <h3>Participants</h3>
+    <p>Total number of participants</p>
+  </div>
+</div>
 
-            <div className="stat-card purple">
-              <div className="stat-icon">📊</div>
-              <div>
-                <strong>{dashboard.total_capacity || 0}</strong>
-                <h3>Total Capacity</h3>
-                <p>Total available capacity</p>
-              </div>
-            </div>
+<div className="stat-card purple">
+  <div className="stat-icon">
+    <Gauge size={28} />
+  </div>
+  <div>
+    <strong>{dashboard.total_capacity || 0}</strong>
+    <h3>Total Capacity</h3>
+    <p>Total available capacity</p>
+  </div>
+  </div>
+
 
             <div className="stat-card yellow">
-              <div className="stat-icon">⚠️</div>
-              <div>
-                <strong>{almostCompleteGroups}</strong>
-                <h3>Almost Complete</h3>
-                <p>Groups at 80% or more</p>
-              </div>
-            </div>
+  <div className="stat-icon">
+    <TriangleAlert size={28} />
+  </div>
+  <div>
+    <strong>{almostCompleteGroups}</strong>
+    <h3>Almost Complete</h3>
+    <p>Groups at 80% or more</p>
+  </div>
+</div>
 
-            <div className="stat-card red">
-              <div className="stat-icon">✓</div>
-              <div>
-                <strong>{dashboard.completed_groups_count || 0}</strong>
-                <h3>Completed</h3>
-                <p>Groups at 100% capacity</p>
-              </div>
-            </div>
+<div className="stat-card red">
+  <div className="stat-icon">
+    <CircleCheck size={28} />
+  </div>
+  <div>
+    <strong>{dashboard.completed_groups_count || 0}</strong>
+    <h3>Completed</h3>
+    <p>Groups at 100% capacitt</p>
+  </div>
+</div>
           </div>
 
           {/* GROUPS + NOTIFICATIONS GRID */}
@@ -580,17 +599,17 @@ const completedGroups = Number(
                       notification.type === "participant";
 
                     let title = "Group Almost Complete";
-                    let icon = "⚠️";
+                    let Icon = TriangleAlert;
                     let typeClass = "warning";
 
                     if (isParticipant) {
-                      title = "New Participant";
-                      icon = "♙";
-                      typeClass = "participant";
+                     title = "New Participant";
+                     Icon = UserPlus;
+                     typeClass = "participant";
                     } else if (isFull) {
                       title = "Group Completed";
-                      icon = "✓";
-                      typeClass = "completed";
+                      Icon = CircleCheck;
+                       typeClass = "completed";
                     }
 
                     return (
@@ -602,8 +621,8 @@ const completedGroups = Number(
                           <span className="timeline-dot"></span>
 
                           <div className="notification-icon">
-                            {icon}
-                          </div>
+                          <Icon size={20} strokeWidth={2} />
+                        </div>
                         </div>
 
                         <div className="notification-content">
@@ -706,14 +725,13 @@ const completedGroups = Number(
                     {overallPercentage}% of total capacity
                   </p>
                 </div>
-
                 <div className="capacity-status">
-                  <div className="capacity-status-item">
-                    <span>🟡 In Progress:</span>
+                <div className="capacity-status-item">
+                    <span>🟢 Completed (100%):</span>
                     <strong>
-                      {inProgressGroups}{" "}
+                      {completedGroups}{" "}
                       <span>
-                        {inProgressGroups === 1 ? "group" : "groups"}
+                        {completedGroups === 1 ? "group" : "groups"}
                       </span>
                     </strong>
                   </div>
@@ -728,15 +746,16 @@ const completedGroups = Number(
                     </strong>
                   </div>
 
-                  <div className="capacity-status-item">
-                    <span>🟢 Completed (100%):</span>
+                <div className="capacity-status-item">
+                    <span>🟡 In Progress:</span>
                     <strong>
-                      {completedGroups}{" "}
+                      {inProgressGroups}{" "}
                       <span>
-                        {completedGroups === 1 ? "group" : "groups"}
+                        {inProgressGroups === 1 ? "group" : "groups"}
                       </span>
                     </strong>
                   </div>
+                  
                 </div>
               </div>
             </section>

@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
-import { UsersRound, Mail, Phone, ChevronDown } from "lucide-react";
+import {
+  UsersRound,
+  UserRound,
+  TriangleAlert,
+  CircleCheck,
+  Mail,
+  Phone,
+  ChevronDown
+} from "lucide-react";
 import "../App.css";
 
 const API = "http://localhost:8000/api";
@@ -246,17 +254,21 @@ const handleGroupChange = (e) => {
 
         
           {/* Participants overview cards */}
-          <div className="participants-stats">
+          <div className="groups-stats-grid">
             <div className="participant-stat-card">
-              <div className="stat-icon orange">👤</div>
+              <div className="stat-icon blue">
+               <UserRound size={28} />
+              </div>
               <div>
                 <h2>{stats.total_participants}</h2>
                 <p>Total Participants</p>
               </div>
             </div>
 
-            <div className="participant-stat-card">
-              <div className="stat-icon purple">👥</div>
+            <div className="stat-card orange">
+             <div className="stat-icon orange">
+              <UsersRound size={28} />
+              </div>
               <div>
                 <h2>{stats.total_groups}</h2>
                 <p>Total Groups</p>
@@ -264,19 +276,23 @@ const handleGroupChange = (e) => {
             </div>
 
             <div className="stat-card yellow">
-              <div className="stat-icon">⚠️</div>
+              <div className="stat-icon">
+                <TriangleAlert size={28} />
+             </div>
               <div>
                 <strong>{stats.near_full}</strong>
-                <h3>Near Full</h3>
+                <h3>Almost Complete Groups</h3>
                 <p>Groups at 80% or more</p>
               </div>
             </div>
 
             <div className="stat-card red">
-              <div className="stat-icon">✓</div>
+              <div className="stat-icon">
+                <CircleCheck size={28} />
+                </div>
               <div>
                 <strong>{stats.completed}</strong>
-                <h3>Full Group</h3>
+                <h3>Completed Groups</h3>
                 <p>Groups at 100% capacity</p>
               </div>
             </div>
@@ -285,7 +301,9 @@ const handleGroupChange = (e) => {
           {/* Participants by Group */}
           <section className="panel participants-panel">
             <div className="panel-header">
+              <div className="section-title">
               <h2>Participants by Group</h2>
+              </div>
             </div>
 
             <div className="participants-group-selector">

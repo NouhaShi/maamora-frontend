@@ -60,13 +60,14 @@ select {
   box-sizing: border-box;
 }
 .logo-image {
-  width: 200px;
-  max-width: 100%;
+  width: 300px;
+  max-width: 110%;
   height: 150px;
   object-fit: contain;
   display: block;
-   padding-right:15px;
-   margin-bottom: -1px;
+  padding-right: 17px;
+  margin-bottom: -1px;
+  margin-left: -12px;
 }
 
 
@@ -147,35 +148,13 @@ select {
   padding: 0 24px;
 }
 
-.search {
-  width: 360px;
-  height: 38px;
-  border: 1px solid #dce2ea;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 12px;
-  color: #142c4a;
-  font-size: 16px;
-}
 
-.search input {
-  border: none;
-  outline: none;
-  width: 100%;
-  font-size: 14px;
-  color: #20334d;
-}
-
-.search input::placeholder {
-  color: #9aabc1;
-}
 
 .user-area {
   display: flex;
   align-items: center;
   gap: 15px;
+  margin-left: auto;
 }
 
 .notification-bell {
@@ -233,7 +212,7 @@ select {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #ec8508;
+  background: #F27D2A;
   color: white;
   display: flex;
   align-items: center;
@@ -667,6 +646,8 @@ td strong {
   display: flex;
   gap: 12px;
   padding-bottom: 30px;
+ 
+   
 }
 .notification-item:not(:last-child)::after {
   content: "";
@@ -676,7 +657,7 @@ td strong {
   left: 1px;
   right: 0;
 
-  bottom: -10px;
+  bottom: -24px;
 
   height: 1px;
   background: #dbe1e8;
@@ -857,10 +838,10 @@ td strong {
   left: 17px;
 
   /* starts around first dot */
-  top: 31px;
+  top: 36px;
 
   /* ends around last dot */
-  bottom: 31px;
+  bottom: 38px;
 
   width: 1px;
 
@@ -886,6 +867,8 @@ td strong {
 
   padding: 0px;
   margin: 0;
+   padding-top: -7px;
+   margin-bottom: 7px;
 }
 
 
@@ -1030,9 +1013,9 @@ td strong {
 
   color: #475161;
 
-  white-space: nowrap;
+  
   overflow: hidden;
-  text-overflow: ellipsis;
+  
 }
 
 
@@ -1096,6 +1079,13 @@ td strong {
   opacity: 0.4;
   cursor: not-allowed;
 }
+.dashboard-title {
+  border-left: 6px solid #F27D2A;
+  border-radius: 3px;
+  padding-left: 12px;
+  line-height: 1.9;
+}
+
 /* ==============================
    GROUPS STATISTICS
 ============================== */
@@ -1154,7 +1144,47 @@ td strong {
   color: #94a3b8;
   font-size: 13px;
 }
+.page-title-content {
+  position: relative;
+  padding-left: 12px;
+}
 
+.groups-page .page-title-content::before,
+.participants-page .page-title-content::before  {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: #F27D2A;
+  border-radius: 10px;
+  border-left: 4px ;
+
+}
+
+.page-title-content h1 {
+  margin: 0;
+}
+
+.page-title-content p {
+  margin: 2px 0 0;
+}
+.groups-panel-header {
+  position: relative;
+  padding-left: 12px;
+}
+
+.groups-panel-header::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: #F27D2A;
+  border-radius: 10px;
+}
 @media (max-width: 900px) {
   .groups-stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1517,15 +1547,15 @@ td strong {
 
 .group-details-panel .progress-history-header select {
   padding: 8px 13px;
-  padding-left: 7px;
   border: 1px solid #e0e6ee;
   border-radius: 9px;
-  background: rgb(250, 247, 247);
+  background: #faf7f7;
   color: #3b495e;
-  margin-top:30px;
-  margin-bottom: 37 px;
-  margin-top:10px;
-  
+  margin-top: 10px;
+  cursor: pointer;
+  position: relative;
+  z-index: 10;
+  pointer-events: auto;
 }
 @media (max-width: 1100px) {
   .groups-content-layout.with-details {
@@ -1539,13 +1569,27 @@ td strong {
 
 /* PARTICIPANTS PAGE */
 /* page-title & page-title p  */
+
 .participants-page .page-title {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 5px;
+  border: none;
+  padding-left: 14px;
+  position: relative;
 }
 
+.participants-page .page-title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  height: 95%;
+  background: #F27D2A;
+  border-radius: 5px;
+}
 .participants-page .page-title p {
   text-align: left;
   margin: 0;
@@ -1687,8 +1731,10 @@ td strong {
   font-weight: 600;
 }
 
-
-
+.stat-icon.blue {
+  background: #e8f4fc;
+  color: #2696d6;
+}
 
 /* PARTICIPANTS BY GROUP */
 
@@ -1997,21 +2043,60 @@ td strong {
   font-weight: 600;
   white-space: nowrap;
 }
+.participants-page .section-title {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-left: 14px;
+  min-height: 38px;
+  margin-bottom: 16px;
+  border-left: none;
+}
 
+.participants-page .section-title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 95%;
+  width: 5px;
+  background: #F27D2A;
+  border-radius: 3px;
+}
+
+.participants-page .section-title h2 {
+  margin: 0;
+}
 /* ================================
    NOTIFICATIONS PAGE
 ================================ */
 
-.notifications-page {
-  padding: 24px 18px;
-}
 
 .notifications-page .page-title {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   margin-bottom: 24px;
-  display: block;
+  padding-left: 14px;
 }
-.notifications-page .page-title p {
-  margin-top: 8px;
+
+.notifications-page .page-title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: #F27D2A;
+  border-radius: 3px;
+}
+.notifications-page .page-title-content h1 {
+  margin: 0;
+}
+
+.notifications-page .page-title-content p {
+  margin: 5px 0 0;
 }
 /* ================================
    STATISTICS CARDS
