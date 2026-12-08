@@ -65,7 +65,7 @@ function Participants() {
   });
   const [participantsLoading, setParticipantsLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-
+  const [refreshKey, setRefreshKey] = useState(0);
   // 1. Load only lightweight stats and groups list on mount (no participants fetched yet)
   useEffect(() => {
     const controller = new AbortController();
@@ -110,6 +110,14 @@ function Participants() {
     fetchInitialData();
     return () => controller.abort();
   }, []);
+  // Refresh participants and statistics every 30 seconds
+useEffect(() => {
+  const interval = setInterval(() => {
+    setRefreshKey((prev) => prev + 1);
+  }, 30000);
+
+  return () => clearInterval(interval);
+}, []);
   // Debounce group search
 useEffect(() => {
   const timeoutId = setTimeout(() => {
@@ -219,7 +227,46 @@ useEffect(() => {
       });
 
     return () => controller.abort();
-  }, [selectedGroupId, currentPage]);
+  }, [selectedGroupId, currentPage, refreshKey]);
+  useEffect(() => {
+  if (refreshKey === 0) return;
+
+  const controller = new AbortController();
+
+  const refreshStats = async () => {
+    try {
+      const response = await fetch(
+        `${API}/dashboard?groups_only=1`,
+        {
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+          },
+          signal: controller.signal,
+        }
+      );
+
+      if (!response.ok) return;
+
+      const data = await response.json();
+
+      setStats({
+        total_participants: data.total_participants || 0,
+        total_groups: data.total_groups || 0,
+        near_full: data.almost_complete_groups_count || 0,
+        completed: data.completed_groups_count || 0,
+      });
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        console.error("Stats refresh error:", error);
+      }
+    }
+  };
+
+  refreshStats();
+
+  return () => controller.abort();
+}, [refreshKey]);
 
   const selectedGroup = groups.find((group) => String(group.id) === selectedGroupId);
   const groupParticipants = participantsPagination.data || [];
